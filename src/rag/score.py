@@ -30,6 +30,9 @@ CONCURRENCY = 8
 # 채점 모델의 출력 한도(토큰). RAGAS 기본값 1024로는 긴 답의 주장 목록이 잘려 점수가 빈다(실측 20문항 중 2).
 # 입력은 문맥 몇 개와 답이라 judge 서버의 요청 한도(32768)에 넉넉히 들어간다.
 JUDGE_MAX_TOKENS = 4096
+# ERB 판정의 출력 한도(토큰). 판정 앞에 쓰는 추론까지 들어간다. 끝까지 쓴 판정은 길어도 6,121토큰이었다
+# (dev 250문항을 네 번 채점한 실측).
+ERB_MAX_TOKENS = 8192
 
 # 문항 하나의 `{"question", "answer", "contexts", "reference"}`를 받아 점수 하나를 내는 채점기.
 Scorer = Callable[[dict[str, Any]], Awaitable[float]]
@@ -164,8 +167,11 @@ def erb_scorer(config: Config) -> Scorer:
         base_url=config.judge.base_url,
         model=config.judge.model,
         api_key="EMPTY",
-        temperature=0,
-        max_tokens=JUDGE_MAX_TOKENS,
+        # 원본처럼 temperature를 정하지 않는다. 0으로 두면 추론이 같은 말을 되풀이하다 한도에서 잘리는 판정이
+        # 있고, 다시 물어도 또 잘린다. 다시 채점하면 문항의 약 2%가 바뀌는 것은 0이어도 같았다.
+        max_tokens=ERB_MAX_TOKENS,
+        # 원본은 추론 강도 medium을 넘긴다. judge의 Gemma 4는 강도를 나누지 않고 추론을 켜고 끄기만 한다.
+        extra_body={"chat_template_kwargs": {"enable_thinking": True}},
     )
     template = load_prompt()
 
