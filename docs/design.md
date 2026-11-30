@@ -315,6 +315,8 @@ RAGAS의 세 지표와 ERB answer correctness를 쓴다. 채점 LLM은 `judge` �
 
 - Factual Correctness는 F1 하나로 본다.
 - ERB answer correctness는 EnterpriseRAG-Bench 채점 코드의 프롬프트와 판정 규칙을 옮긴 것이다. 정답보다 자세한 답을 깎지 않는다. 이름은 RAGAS의 AnswerCorrectness와 헷갈리지 않게 `answer_correctness_erb`로 적는다.
+  - 채점 모델의 추론을 켠다. 원본이 추론 강도 medium을 넘기기 때문이다. temperature도 원본처럼 정하지 않는다. 0으로 두면 추론이 되풀이되다 한도에서 잘리는 판정이 있다. RAGAS의 세 지표는 추론을 끄고 temperature 0으로 채점한다.
+  - 같은 답을 다시 채점하면 문항의 약 2%에서 판정이 바뀐다(dev 250문항에서 5개). temperature 0에서도 비율이 같았다.
   - 3번 물어도 판정을 얻지 못하면 빈 점수로 둔다. 원본은 0점으로 센다. 채점 서버에 닿지 못한 문항이 오답으로 남지 않게 하려는 것이다.
   - 채점 모델과 부르는 방식이 벤치마크의 공개 순위표와 달라, 그 점수와 견줄 수 없다.
 - Response Relevancy는 "모른다" 같은 회피형 답에 0점을 준다. 그래서 unanswerable 유형의 낮은 점수는 올바르게 답을 거절한 결과로 읽는다.

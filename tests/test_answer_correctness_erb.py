@@ -170,7 +170,7 @@ def test_whitespace_answer_is_judged():
 
 
 def test_scorer_uses_judge_server_and_question_reference_answer(monkeypatch):
-    """채점기는 config의 채점 서버를 temperature 0, 출력 한도 4096으로 부르고 문맥은 넘기지 않는다."""
+    """채점기는 config의 채점 서버를 추론을 켜고 temperature 없이 부르며, 문맥은 넘기지 않는다."""
     # Arrange
     seen = {}
 
@@ -192,12 +192,12 @@ def test_scorer_uses_judge_server_and_question_reference_answer(monkeypatch):
     assert seen["args"] == ("q", "ref", "a")
     assert seen["template"] == load_prompt()
     llm = seen["llm"]
-    assert (llm.openai_api_base, llm.model_name, llm.temperature, llm.max_tokens) == (
-        "http://127.0.0.1:8002/v1",
-        "j",
-        0,
-        4096,
-    )
+    assert (llm.openai_api_base, llm.model_name) == ("http://127.0.0.1:8002/v1", "j")
+    # 0으로 두면 추론이 되풀이되다 한도에서 잘리는 판정이 있다
+    assert llm.temperature is None
+    assert llm.extra_body == {"chat_template_kwargs": {"enable_thinking": True}}
+    # 추론이 길어도 판정이 잘리지 않을 한도다
+    assert llm.max_tokens == 8192
 
 
 def test_score_command_adds_the_metric_to_ragas_metrics(monkeypatch):

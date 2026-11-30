@@ -4,7 +4,7 @@ EnterpriseRAG-Bench(https://github.com/onyx-dot-app/EnterpriseRAG-Bench, 커밋 
 `evaluate_answer_correctness`와 `score_answer`의 correctness 부분, `extract_json_from_response`를 옮겼다.
 프롬프트와 판정을 읽는 규칙은 원본과 같다. 라이선스는 prompts/LICENSE-ERB에 있다. 원본과 다른 점은 셋이다.
 
-- 채점 모델을 Chat Completions로 부른다. 원본은 Responses API에 추론 강도 medium을 넘긴다.
+- 채점 모델을 Chat Completions로 추론을 켜고 부른다. 원본은 Responses API에 추론 강도 medium을 넘긴다.
 - 판정을 끝내 얻지 못하면 예외를 낸다. 원본은 0점으로 센다. `score`가 빈 점수로 두고 개수를 센다.
 - 인용 제거와 정답 수정 단계가 없다. 원본의 `--skip-citation-stripping --no-correction`에 해당한다.
 """
