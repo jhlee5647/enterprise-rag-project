@@ -195,7 +195,7 @@ EnterpriseRAG-Bench에서 최적에 가까운 파이프라인을 찾는다. 리�
 | 34 | 라운드 4 보고 | 라운드 4 후보의 결과와 분석, 판정을 보고한다 | 30–33 | 머지 |
 | 36 | test 확인 | test 250문항으로 기준선(naive), 혼합 검색 + 리랭커, 최종 구성의 검색을 한 번씩 돌리는 config 셋을 두고, 그 결과를 보고한다 | 34 | 머지 |
 | 37 | 라운드 4 보충 대조군 | 생성 모델에 보여 주는 문서만 20개에서 40개로 늘린 config를 두고, 그 결과를 라운드 4 보고서에 더한다 | 34 | 머지 |
-| 38 | ERB answer correctness | `score`가 RAGAS의 세 지표와 함께 ERB answer correctness를 낸다. 실행의 측정은 하지 않는다 | 10 | 진행 |
+| 38 | ERB answer correctness | `score`가 RAGAS의 세 지표와 함께 ERB answer correctness를 낸다. 실행의 측정은 하지 않는다 | 10 | 승인 |
 
 20번(노드 준비)은 뺐다. 실험을 여러 장비에 나눠 돌리는 일은 개발자가 맡는다.
 
