@@ -30,7 +30,7 @@ EnterpriseRAG-Bench(문서 51만 개, 평가 문항 500개)에서 최적에 가�
 - `info_not_found` 유형의 정답 칸에는 답이 아니라 채점 기준이 적혀 있다. 올바르게 거절한 답도 Factual Correctness가 0이 된다.
 - 문맥에 없는 내용을 지어내 정답을 맞혀도 Factual Correctness는 오른다.
 
-ERB answer correctness(`answer_correctness_erb`)는 보조로 본다. 채택 판정에는 쓰지 않는다. Factual Correctness는 정답에 없는 사실이 든 답을 그 사실이 맞아도 깎으므로, 점수가 낮은 답이 틀린 것인지 자세한 것인지 볼 때 쓴다. `info_not_found`는 같은 이유로 평균에서 뺀다.
+ERB answer correctness(`answer_correctness_erb`)는 보조로 본다. 채택 판정에는 쓰지 않는다. Factual Correctness는 정답에 없는 사실이 든 답을 그 사실이 맞아도 깎으므로, 점수가 낮은 답이 틀린 것인지 자세한 것인지 볼 때 쓴다. Factual Correctness와 같은 문항에서 견주도록 `info_not_found`는 평균에서 뺀다.
 
 ### k 규칙
 
