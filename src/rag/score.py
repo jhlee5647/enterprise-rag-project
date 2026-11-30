@@ -1,4 +1,4 @@
-"""score 명령: 생성 실행 폴더의 답을 RAGAS의 세 지표로 채점해 그 폴더에 쓴다.
+"""score 명령: 생성 실행 폴더의 답을 RAGAS의 세 지표와 ERB answer correctness로 채점해 그 폴더에 쓴다.
 
     uv run --env-file .env python -m rag.score runs/generate/naive/<시각>
 
@@ -15,6 +15,10 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
+from langchain_openai import ChatOpenAI
+
+from rag.answer_correctness_erb import NAME as ERB
+from rag.answer_correctness_erb import answer_correctness_erb, load_prompt
 from rag.config import Config, load_config
 from rag.data import read_questions
 from rag.metrics import retrieval_hit, summarize_answers
@@ -154,6 +158,25 @@ def ragas_scorers(config: Config) -> dict[str, Scorer]:
     return dict(zip(METRICS, [faithfulness_score, relevancy_score, factual_score], strict=True))
 
 
+def erb_scorer(config: Config) -> Scorer:
+    """config의 채점 서버로 ERB answer correctness의 채점기를 만든다."""
+    llm = ChatOpenAI(
+        base_url=config.judge.base_url,
+        model=config.judge.model,
+        api_key="EMPTY",
+        temperature=0,
+        max_tokens=JUDGE_MAX_TOKENS,
+    )
+    template = load_prompt()
+
+    async def erb_score(x: dict[str, Any]) -> float:
+        return await answer_correctness_erb(
+            llm, template, x["question"], x["reference"], x["answer"]
+        )
+
+    return erb_score
+
+
 def main(argv: list[str] | None = None) -> None:
     """명령줄 인자를 읽고, 그 실행 폴더의 config에 적힌 서버로 채점한다.
 
@@ -171,7 +194,8 @@ def main(argv: list[str] | None = None) -> None:
         "embed": check_model("embed", e.base_url, e.model, e.revision),
     }
     eval_file = Path(os.environ["EVAL_FILE"])
-    metrics = score(args.run_dir, eval_file, ragas_scorers(config), servers)
+    scorers = {**ragas_scorers(config), ERB: erb_scorer(config)}
+    metrics = score(args.run_dir, eval_file, scorers, servers)
     print(json.dumps({"mean": metrics["mean"], "empty": metrics["empty"]}, ensure_ascii=False))
 
 

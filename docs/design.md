@@ -79,6 +79,7 @@ rag/
 │  ├─ pipeline.py        State, 노드 등록, 그래프 조립
 │  ├─ nodes/             search.py, answer.py
 │  ├─ metrics.py         검색 지표, 집계
+│  ├─ answer_correctness_erb.py  ERB answer correctness 판정
 │  ├─ runs.py            실행 폴더, run.json
 │  ├─ retrieve.py, generate.py, score.py, compare.py
 │  └─ serve.py           서버 download | start | stop
@@ -95,7 +96,7 @@ rag/
 | 명령 | `retrieve`, `generate`, `score`, `compare`, `serve` | 인자 해석, 실행 폴더 입출력, 아래 레이어 호출 |
 | 파이프라인 | `pipeline.py`, `nodes/` | 노드 등록, config의 노드 목록을 일직선 그래프로 조립 |
 | 색인 | `index.py` | 색인 키, 재사용 확인, 새로 만들기 |
-| 평가 | `metrics.py`, `score.py`의 RAGAS 호출부 | 지표 계산과 집계 |
+| 평가 | `metrics.py`, `answer_correctness_erb.py`, `score.py`의 채점기 | 지표 계산과 집계 |
 | 실행 기록 | `runs.py`, `data.py` | 실행 폴더, 데이터 읽기 |
 | 설정과 가드 | `config.py`, `__init__.py` | 실행 전 검사, 유출 방지 |
 | 저장소 밖 | Qdrant, vLLM 컨테이너 | `configs/servers.yaml`로 정의 |
@@ -301,17 +302,21 @@ naive RAG는 BM25 벡터를 쓰지 않는다. 그래도 새 색인에 넣는 이
 
 ### 생성 지표
 
-RAGAS의 세 지표를 쓴다. 채점 LLM은 `judge` 서버, 임베딩은 `embed` 서버다.
+RAGAS의 세 지표와 ERB answer correctness를 쓴다. 채점 LLM은 `judge` 서버, 임베딩은 `embed` 서버다.
 
 | 지표 | 보는 것 | 쓰는 입력 |
 |---|---|---|
 | Faithfulness | 답의 주장이 가져온 문맥에 근거하는가 | 답, 문맥 |
 | Response Relevancy | 답이 질문에 맞는 내용인가 | 질문, 답 |
 | Factual Correctness | 답이 정답과 사실 단위로 일치하는가 | 답, 정답 |
+| ERB answer correctness | 답 전체가 정답과 맞는가 (1 또는 0) | 질문, 답, 정답 |
 
 채점 모델이 출력 형식을 못 맞추면 그 문항의 점수가 빈다. 빈 점수의 수를 지표마다 기록한다.
 
 - Factual Correctness는 F1 하나로 본다.
+- ERB answer correctness는 EnterpriseRAG-Bench 채점 코드의 프롬프트와 판정 규칙을 옮긴 것이다. 정답보다 자세한 답을 깎지 않는다. 이름은 RAGAS의 AnswerCorrectness와 헷갈리지 않게 `answer_correctness_erb`로 적는다.
+  - 3번 물어도 판정을 얻지 못하면 빈 점수로 둔다. 원본은 0점으로 센다. 채점 서버에 닿지 못한 문항이 오답으로 남지 않게 하려는 것이다.
+  - 채점 모델과 부르는 방식이 벤치마크의 공개 순위표와 달라, 그 점수와 견줄 수 없다.
 - Response Relevancy는 "모른다" 같은 회피형 답에 0점을 준다. 그래서 unanswerable 유형의 낮은 점수는 올바르게 답을 거절한 결과로 읽는다.
 
 ### 집계
@@ -436,7 +441,7 @@ RAGAS_DO_NOT_TRACK=true
 | config | YAML과 pydantic 엄격 검사 | Hydra | 오타와 한도 초과를 실행 전에 잡는다 |
 | 데이터 경로 | `.env` | config | 장비마다 다른 값을 명세에서 분리한다 |
 | 검색 지표 | 직접 구현 | 지표 라이브러리 | 지표마다 열 줄 안팎이라 의존성이 필요 없다 |
-| 생성 지표 | RAGAS | 직접 쓴 채점 프롬프트 | 널리 쓰이는 정의를 그대로 쓴다 |
+| 생성 지표 | RAGAS, ERB answer correctness | 직접 쓴 채점 프롬프트 | 널리 쓰이는 정의와 이 벤치마크의 정의를 그대로 쓴다 |
 | 결과 저장 | 파일과 `compare` | 실험 추적 서버 | 서버가 없고 유출 경로가 늘지 않는다 |
 | 명령 | `python -m rag.<명령>`, argparse | typer, click | 의존성이 필요 없다 |
 
