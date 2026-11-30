@@ -12,8 +12,8 @@
 | Precision@1 | 0.39 | 0.78 |
 | MRR@5 | 0.44 | 0.81 |
 | nDCG@5 | 0.41 | 0.79 |
-| **Answer Correctness** | 0.38 | **0.73** |
-| Answer Relevance | 0.34 | 0.70 |
+| **Answer Correctness** | 0.42 | **0.73** |
+| Answer Relevance | 0.44 | 0.70 |
 
 - dev에서 구성을 결정한 뒤 test에서 측정 (검색 235문항, 답변 240문항)
 - 검색 지표는 전달한 청크 5개의 출처 문서를 기준으로 계산
